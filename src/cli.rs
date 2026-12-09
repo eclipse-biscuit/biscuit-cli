@@ -300,7 +300,7 @@ mod common_args {
         /// `type` is optional and defaults to `string`.
         /// Possible types are pubkey, string, integer, date, bytes or bool.
         /// Bytes values must be hex-encoded and start with `hex:`.
-        /// Public keys must be hex-encoded and start with `ed25519/` or `secp256r1/`.
+        /// Public keys must be hex-encoded and start with `ed25519/`, `secp256r1/` or `secp384r1/`.
         /// Dates must be RFC3339 timestamps
         ///
         /// [examples: name=john, age:integer=42, is_happy:bool=true]
