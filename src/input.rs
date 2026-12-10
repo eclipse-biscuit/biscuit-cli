@@ -41,6 +41,7 @@ impl ValueEnum for Algorithm {
         &[
             Self(biscuit_auth::Algorithm::Ed25519),
             Self(biscuit_auth::Algorithm::Secp256r1),
+            Self(biscuit_auth::Algorithm::Secp384r1),
         ]
     }
 
@@ -48,6 +49,7 @@ impl ValueEnum for Algorithm {
         Some(PossibleValue::new(match self.0 {
             biscuit_auth::Algorithm::Ed25519 => "ed25519",
             biscuit_auth::Algorithm::Secp256r1 => "secp256r1",
+            biscuit_auth::Algorithm::Secp384r1 => "secp384r1",
             _ => return None,
         }))
     }
