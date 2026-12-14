@@ -70,9 +70,6 @@ pub enum BiscuitBytes {
     Base64String(String),
 }
 
-// `FromStdin` is never constructed, but is still handled in
-// `cli.rs`
-#[allow(dead_code)]
 pub enum KeyBytes {
     FromStdin(KeyFormat),
     FromFile(KeyFormat, PathBuf),

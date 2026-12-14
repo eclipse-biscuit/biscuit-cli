@@ -244,10 +244,10 @@ pub struct AppendThirdPartyBlock {
     /// Output the biscuit raw bytes directly, with no base64 encoding
     #[arg(long)]
     pub raw_output: bool,
-    /// The third-party block to append to the token.
+    /// The base64-encoded third-party block to append to the token
     #[arg(long)]
     pub block_contents: Option<String>,
-    /// The third-party block to append to the token
+    /// Read the third-party block to append to the token from the given file (or use `-` to read from stdin)
     #[arg(
         long,
         conflicts_with("block_contents"),
@@ -272,6 +272,7 @@ pub struct Seal {
 
 mod common_args {
     use crate::input::*;
+    use anyhow::{bail, Result};
     use biscuit_auth::builder::Rule;
     use clap::Args;
     use std::path::PathBuf;
@@ -443,14 +444,14 @@ mod common_args {
         /// The private key used to sign the block
         #[arg(long, required_unless_present("private_key_file"))]
         pub private_key: Option<String>,
-        /// The private key used to sign the block
+        /// Read the private key used to sign the block from the given file
         #[arg(
             long,
             required_unless_present("private_key"),
             conflicts_with = "private_key"
         )]
         pub private_key_file: Option<PathBuf>,
-        /// Input format for the private key. raw is only available when reading the private key from a file or stdin
+        /// Input format for the private key. raw is only available when reading the private key from a file
         #[arg(long, value_enum, default_value_t)]
         pub private_key_format: KeyFormat,
         /// Specify the private key algorithm, only when reading the private key raw bytes
@@ -461,6 +462,30 @@ mod common_args {
             requires("private_key_file")
         )]
         pub private_key_algorithm: Option<Algorithm>,
+    }
+
+    impl PrivateKeyArgs {
+        pub fn key_bytes(&self) -> Result<KeyBytes> {
+            Ok(
+                match (
+                    &self.private_key,
+                    &self.private_key_file,
+                    &self.private_key_format,
+                ) {
+                    (Some(_), None, KeyFormat::Raw) => {
+                        bail!("raw key input is only allowed from a file")
+                    }
+                    (Some(str), None, KeyFormat::Hex) => KeyBytes::HexString(str.to_owned()),
+                    (Some(str), None, KeyFormat::Pem) => KeyBytes::PemString(str.to_owned()),
+                    (None, Some(path), _) if path == &PathBuf::from("-") => {
+                        bail!("the private key cannot be read from stdin, please use a file")
+                    }
+                    (None, Some(path), f) => KeyBytes::FromFile(*f, path.to_path_buf()),
+                    // the other combinations are prevented by clap
+                    _ => unreachable!(),
+                },
+            )
+        }
     }
 }
 
