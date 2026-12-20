@@ -1,3 +1,8 @@
+# `0.7.1`
+
+- clearer errors in `generate` and `generate-third-party-block` when `--private-key` is used with `--private-key-format raw`
+- clearer `--help` output for `--block-contents` and `--block-contents-file`
+
 # `0.7.0`
 
 - biscuit-auth 7.0.0

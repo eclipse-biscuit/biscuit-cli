@@ -127,17 +127,7 @@ fn handle_generate(generate: &Generate) -> Result<()> {
     };
 
     let private_key = read_private_key_from(
-        &match (
-            &generate.private_key_args.private_key,
-            &generate.private_key_args.private_key_file,
-            &generate.private_key_args.private_key_format,
-        ) {
-            (Some(str), None, KeyFormat::Hex) => KeyBytes::HexString(str.to_owned()),
-            (Some(str), None, KeyFormat::Pem) => KeyBytes::PemString(str.to_owned()),
-            (None, Some(file), f) => KeyBytes::FromFile(*f, file.to_path_buf()),
-            // the other combinations are prevented by clap
-            _ => unreachable!(),
-        },
+        &generate.private_key_args.key_bytes()?,
         &generate.private_key_args.private_key_algorithm,
     )?;
 
@@ -282,22 +272,7 @@ fn handle_generate_third_party_block(
     ensure_no_input_conflict(&block_from, &request_from)?;
 
     let private_key: Result<PrivateKey> = read_private_key_from(
-        &match (
-            &generate_third_party_block.private_key_args.private_key,
-            &generate_third_party_block.private_key_args.private_key_file,
-            &generate_third_party_block
-                .private_key_args
-                .private_key_format,
-        ) {
-            (Some(hex_string), None, KeyFormat::Hex) => KeyBytes::HexString(hex_string.to_owned()),
-            (Some(pem_string), None, KeyFormat::Pem) => KeyBytes::PemString(pem_string.to_owned()),
-            (None, Some(file), KeyFormat::Raw) => {
-                KeyBytes::FromFile(KeyFormat::Raw, file.to_path_buf())
-            }
-            (None, Some(file), f) => KeyBytes::FromFile(*f, file.to_path_buf()),
-            // the other combinations are prevented by clap
-            _ => unreachable!(),
-        },
+        &generate_third_party_block.private_key_args.key_bytes()?,
         &generate_third_party_block
             .private_key_args
             .private_key_algorithm,
